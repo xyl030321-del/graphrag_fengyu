@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-container">
+
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">專案：{{ project_id }}</h1>
+      <p class="page-subtitle">
+        ✅ 此專案使用「獨立圖譜」：projects/{{ project_id }}/ragtest/<br>
+        你可勾選其他專案作為參考，系統會對每個被勾選的專案各自查詢後合併顯示。
+      </p>
+    </div>
+    <div class="header-actions">
+      <a class="btn-secondary" href="/projects">返回專案總覽</a>
+    </div>
+  </header>
+
+  <div class="page-grid">
+
+    <!-- Left: Data -->
+    <section class="card">
+      <h2 class="card-title">資料管理</h2>
+      <p class="card-subtitle">上傳 PDF / TXT，並建立或更新「此專案」GraphRAG 知識圖譜。</p>
+
+      <div class="card-section">
+        <h3 class="section-label">上傳文件</h3>
+        <form data-loading="upload" action="/projects/{{ project_id }}/upload" method="post" enctype="multipart/form-data" class="form-vertical">
+          <input type="file" name="files" multiple class="input-file">
+          <button type="submit" class="btn-primary">上傳到此專案</button>
+        </form>
+
+        {% if message %}
+          <p class="status-text">{{ message }}</p>
+        {% endif %}
+
+        {% if uploaded_files and uploaded_files|length > 0 %}
+          <div class="mini-title">已上傳（此專案 input）：</div>
+          <ul class="file-list">
+            {% for f in uploaded_files %}
+              <li>{{ f }}</li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="answer-placeholder">尚無檔案。</p>
+        {% endif %}
+      </div>
+
+      <div class="card-section">
+        <h3 class="section-label">建立 / 更新 知識圖譜（此專案）</h3>
+        <form data-loading="build" action="/projects/{{ project_id }}/build" method="post">
+          <button type="submit" class="btn-secondary">執行建圖（Index）</button>
+        </form>
+        {% if build_message %}
+          <pre class="status-block">{{ build_message }}</pre>
+        {% endif %}
+      </div>
+
+      <div class="card-section">
+        <h3 class="section-label">參考其他專案（可多選）</h3>
+        <p class="card-subtitle">勾選後，Ask 會同時查詢被勾選的專案圖譜並合併結果。</p>
+
+        {% if other_projects and other_projects|length > 0 %}
+          <div class="ref-projects" data-project-id="{{ project_id }}">
+            {% for p in other_projects %}
+              <label class="ref-item">
+                <input class="ref-checkbox" type="checkbox" name="ref_projects" value="{{ p }}">
+                <span class="ref-name">{{ p }}</span>
+              </label>
+            {% endfor %}
+          </div>
+          <div class="ref-actions">
+            <button type="button" class="btn-secondary" id="refClearBtn">清除勾選</button>
+          </div>
+        {% else %}
+          <p class="answer-placeholder">目前沒有其他專案可供參考。</p>
+        {% endif %}
+      </div>
+    </section>
+
+    <!-- Right: QA -->
+    <section class="card">
+      <h2 class="card-title">AI 法務助理問答區</h2>
+      <p class="card-subtitle">Ask 不整頁刷新；右側保留此專案最近 10 筆紀錄。</p>
+
+      <div class="card-section query-layout">
+        <div class="query-input">
+          <form
+            data-loading="ask"
+            data-ajax="ask"
+            data-api="/api/projects/{{ project_id }}/ask"
+            data-project-id="{{ project_id }}"
+            action="/projects/{{ project_id }}/ask"
+            method="post"
+            class="form-vertical"
+          >
+            <label for="question" class="field-label">問題內容</label>
+            <textarea id="question"
+                      name="question"
+                      rows="5"
+                      class="textarea"
+                      placeholder="例如：若業主延遲付款，我方可以主張哪些違約責任？"></textarea>
+
+            <div class="query-mode-row">
+              <span class="field-label">查詢模式</span>
+              <label class="radio-label">
+                <input type="radio" name="mode" value="local" checked>
+                <span>Local（條文細節、精準查詢）</span>
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="mode" value="global">
+                <span>Global（整體風險與總結）</span>
+              </label>
+            </div>
+
+            <div class="query-actions">
+              <button type="submit" class="btn-primary">送出問題</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="query-answer">
+          <h3 class="section-label">AI 回答 / 歷史</h3>
+
+          <div id="chatHistory" class="chat-history">
+            {% if history and history|length > 0 %}
+              {% for item in history %}
+                <div class="chat-item">
+                  <div class="chat-meta">
+                    <span class="chat-mode">
+                      {{ "Local" if item.mode == "local" else "Global" }}
+                    </span>
+                    <span class="chat-time">約 {{ "%.2f"|format(item.elapsed) }} 秒</span>
+                    {% if item.refs %}
+                      <span class="chat-refs">refs: {{ item.refs|join(", ") }}</span>
+                    {% endif %}
+                  </div>
+                  <div class="chat-question">Q{{ loop.index }}：{{ item.question }}</div>
+                  <pre class="chat-answer">A：{{ item.answer }}</pre>
+                </div>
+              {% endfor %}
+            {% else %}
+              <p id="chatPlaceholder" class="answer-placeholder">
+                送出問題後，AI 回覆會顯示在這裡。<br>
+                建議先上傳文件並執行「執行建圖（Index）」。
+              </p>
+            {% endif %}
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+{% endblock %}

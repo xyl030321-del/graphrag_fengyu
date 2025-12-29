@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-container">
+
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">合約知識圖譜平台</h1>
+      <p class="page-subtitle">
+        上傳工程合約與相關文件，建立知識圖譜，並由 AI 法務助理回答合約問題。
+      </p>
+    </div>
+  </header>
+
+  <div class="page-grid">
+
+    <section class="card">
+      <h2 class="card-title">資料管理</h2>
+      <p class="card-subtitle">上傳 PDF / TXT 並建立或更新 GraphRAG 知識圖譜。</p>
+
+      <div class="card-section">
+        <h3 class="section-label">上傳文件</h3>
+        <form data-loading="upload" action="/graphrag/upload" method="post" enctype="multipart/form-data" class="form-vertical">
+          <input type="file" name="files" multiple class="input-file">
+          <button type="submit" class="btn-primary">上傳文件</button>
+        </form>
+
+        {% if message %}
+          <p class="status-text">{{ message }}</p>
+        {% endif %}
+
+        {% if uploaded_files %}
+          <ul class="file-list">
+            {% for f in uploaded_files %}
+              <li>{{ f }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+
+      <div class="card-section">
+        <h3 class="section-label">建立 / 更新 知識圖譜</h3>
+        <form data-loading="build" action="/graphrag/build" method="post">
+          <button type="submit" class="btn-secondary">執行建圖（Index）</button>
+        </form>
+        {% if build_message %}
+          <pre class="status-block">{{ build_message }}</pre>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">AI 法務助理問答區</h2>
+      <p class="card-subtitle">
+        送出問題後不會整頁刷新；右側直接新增一筆聊天紀錄。
+      </p>
+
+      <div class="card-section query-layout">
+        <div class="query-input">
+          <form
+            data-loading="ask"
+            data-ajax="ask"
+            data-api="/api/graphrag/ask"
+            action="/graphrag/ask"
+            method="post"
+            class="form-vertical"
+          >
+            <label for="question" class="field-label">問題內容</label>
+            <textarea id="question"
+                      name="question"
+                      rows="5"
+                      class="textarea"
+                      placeholder="例如：若業主延遲付款，我方可以主張哪些違約責任？"></textarea>
+
+            <div class="query-mode-row">
+              <span class="field-label">查詢模式</span>
+              <label class="radio-label">
+                <input type="radio" name="mode" value="local" checked>
+                <span>Local（條文細節、精準查詢）</span>
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="mode" value="global">
+                <span>Global（整體風險與總結）</span>
+              </label>
+            </div>
+
+            <div class="query-actions">
+              <button type="submit" class="btn-primary">送出問題</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="query-answer">
+          <h3 class="section-label">AI 回答 / 歷史</h3>
+
+          <div id="chatHistory" class="chat-history">
+            {% if history and history|length > 0 %}
+              {% for item in history %}
+                <div class="chat-item">
+                  <div class="chat-meta">
+                    <span class="chat-mode">
+                      {{ "Local" if item.mode == "local" else "Global" }}
+                    </span>
+                    <span class="chat-time">約 {{ "%.2f"|format(item.elapsed) }} 秒</span>
+                  </div>
+                  <div class="chat-question">Q{{ loop.index }}：{{ item.question }}</div>
+                  <pre class="chat-answer">A：{{ item.answer }}</pre>
+                </div>
+              {% endfor %}
+            {% else %}
+              <p id="chatPlaceholder" class="answer-placeholder">
+                送出問題後，AI 回覆會顯示在這裡。<br>
+                建議先上傳文件並執行「執行建圖（Index）」。
+              </p>
+            {% endif %}
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-container">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">專案總覽</h1>
+      <p class="page-subtitle">建立不同工程專案，分開上傳文件與保留問答紀錄（UI 層面分開）。</p>
+    </div>
+  </header>
+
+  <div class="card">
+    <h2 class="card-title">新增專案</h2>
+    <p class="card-subtitle">建議命名：project_2026_A 或 FIDIC_case_01（僅英文/數字/_/-）</p>
+
+    <form class="form-row" action="/projects/create" method="post">
+      <input class="input-text" type="text" name="project_id" placeholder="輸入專案名稱..." />
+      <button class="btn-primary" type="submit">建立</button>
+    </form>
+
+    {% if message %}
+      <p class="status-text">{{ message }}</p>
+    {% endif %}
+  </div>
+
+  <div class="spacer"></div>
+
+  <div class="project-grid">
+    {% if projects and projects|length > 0 %}
+      {% for p in projects %}
+        <a class="project-card" href="/projects/{{ p }}">
+          <div class="project-card-top">
+            <div class="project-badge">PROJECT</div>
+            <div class="project-name">{{ p }}</div>
+          </div>
+          <div class="project-meta">點擊進入：上傳 / 建圖 / 問答 / 歷史</div>
+        </a>
+      {% endfor %}
+    {% else %}
+      <div class="card">
+        <p class="answer-placeholder">目前還沒有專案。先建立一個吧。</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title or "合約知識圖譜平台" }}</title>
+
+  <link rel="stylesheet" href="{{ request.url_for('static', path='css/style.css') }}">
+</head>
+<body class="app-shell">
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="loading-overlay" aria-hidden="true">
+    <div class="loading-card">
+      <div class="loading-title">AI 正在處理中</div>
+      <div class="loading-subtitle" id="loadingSubtitle">請稍候…</div>
+
+      <div class="loading-bar">
+        <div class="loading-bar-inner"></div>
+      </div>
+
+      <div class="loading-hint" id="loadingHint">
+        建議保持此頁面開啟，完成後會自動顯示結果。
+      </div>
+    </div>
+  </div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">⚡</div>
+      <div class="brand-text">
+        <div class="brand-title">Contract AI</div>
+        <div class="brand-subtitle">GraphRAG Legal Assistant</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <a class="nav-item" href="/graphrag">
+        <span class="nav-dot"></span>
+        <span>GraphRAG（原本頁）</span>
+      </a>
+
+      <div class="nav-group">
+        <div class="nav-group-title">Projects</div>
+        <a class="nav-item" href="/projects">
+          <span class="nav-dot"></span>
+          <span>專案總覽</span>
+        </a>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="tiny-muted">Build for Construction Contracts</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-title">{{ title or "合約知識圖譜平台" }}</div>
+        <div class="topbar-subtitle">工程合約 × 知識圖譜 × AI 法務助理</div>
+      </div>
+      <div class="topbar-right">
+        <span class="status-pill">● Online</span>
+      </div>
+    </header>
+
+    <section class="content">
+      {% block content %}{% endblock %}
+    </section>
+  </main>
+
+  <!-- Frontend logic (no backend changes) -->
+  <script src="{{ request.url_for('static', path='js/app.js') }}"></script>
+</body>
+</html>

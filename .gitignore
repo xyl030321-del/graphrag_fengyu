@@ -1,0 +1,83 @@
+############################
+# Python / Virtual Env
+############################
+.venv/
+venv/
+ENV/
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.dll
+*.dylib
+
+############################
+# Environment variables
+############################
+.env
+.env.*
+
+############################
+# GraphRAG generated data
+############################
+ragtest/cache/
+ragtest/output/
+ragtest/logs/
+
+projects/**/ragtest/cache/
+projects/**/ragtest/output/
+projects/**/ragtest/logs/
+
+############################
+# Large data / embeddings
+############################
+*.bin
+*.pt
+*.pth
+*.onnx
+*.faiss
+*.index
+*.sqlite
+*.db
+
+############################
+# Logs / temp files
+############################
+*.log
+*.tmp
+*.temp
+
+############################
+# OS / Editor junk
+############################
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+############################
+# Backup / copy files
+############################
+*copy*
+*.bak
+*.old
+
+############################
+# Node / frontend (if any)
+############################
+node_modules/
+dist/
+build/
+
+############################
+# Jupyter / notebooks
+############################
+.ipynb_checkpoints/
+
+############################
+# Testing / coverage
+############################
+.coverage
+htmlcov/
+.pytest_cache/
